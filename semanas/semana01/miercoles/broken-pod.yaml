@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: broken
+  name: broken
+spec:
+  containers:
+  - image: nginx
+    name: broken
+    env:
+    - name: FAKE
+      valueFrom:
+       secretKeyRef:
+        name: secret-que-no-existe
+        key: key-que-no-existe
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}

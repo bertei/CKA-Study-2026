@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: logger
+  name: logger
+spec:
+  volumes:
+  - name: local-shared-vol
+    emptyDir: {}
+  containers:
+  - image: busybox
+    name: writer
+    command: ["sh", "-c", "while true; do date >> /var/log/shared/date.log; sleep 2; done"]
+    volumeMounts:
+    - name: local-shared-vol
+      mountPath: /var/log/shared
+  - image: busybox
+    name: reader
+    command: ["sh", "-c", "tail -f /var/log/shared/date.log"]
+    volumeMounts:
+    - name: local-shared-vol
+      mountPath: /var/log/shared
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}

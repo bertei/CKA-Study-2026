@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: configed
+  name: configed
+spec:
+  volumes:
+  - name: empty-dir
+    emptyDir: {}
+  containers:
+  - image: busybox
+    name: writer
+    volumeMounts:
+    - name: empty-dir
+      mountPath: /data/
+    envFrom:
+    - configMapRef:
+       name: msg-config
+    command: ["sh", "-c", "while true; do echo $MSG >> /data/out.txt; sleep 3; done"] 
+  - image: busybox
+    name: reader
+    volumeMounts:
+    - name: empty-dir
+      mountPath: /data/
+    envFrom:
+    - configMapRef:
+       name: msg-config
+    command: ["sh", "-c", "tail -f /data/out.txt"]
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}

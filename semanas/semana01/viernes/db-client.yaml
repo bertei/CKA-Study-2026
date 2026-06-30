@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: pod
+  name: pod
+spec:
+  volumes:
+  - name: db-vol
+    secret:
+     secretName: db-creds
+  containers:
+  - args:
+    - db-client
+    image: busybox
+    name: pod
+    volumeMounts:
+    - name: db-vol
+      mountPath: /etc/creds
+    command: ["sh", "-c", "sleep 3600"]
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}

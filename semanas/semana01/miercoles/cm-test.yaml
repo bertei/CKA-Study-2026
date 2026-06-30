@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: cm-test
+  name: cm-test
+spec:
+  volumes:
+  - name: config-as-vol
+    configMap:
+     name: nginx-conf
+  containers:
+  - image: nginx
+    name: cm-test
+    volumeMounts:
+    - name: config-as-vol
+      mountPath: /etc/config
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}

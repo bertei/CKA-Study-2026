@@ -1,0 +1,33 @@
+# kind cluster para práctica CKA — Fase 1 en adelante
+# Doc oficial del schema: https://kind.sigs.k8s.io/docs/user/configuration/
+#
+# Por qué multi-node: el examen CKA evalúa scheduling (taints, nodeSelector,
+# nodeAffinity, drain/cordon). Con un solo nodo no podés practicar nada de eso.
+# 1 control-plane + 2 workers es el mínimo realista.
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+
+# Nombre del cluster. kind lo usa como prefijo de los contenedores Docker
+# (kind-cka-control-plane, kind-cka-worker, ...) y del context de kubectl
+# (kind-kind-cka). Te permite tener varios clusters en paralelo sin pisarte.
+name: kind-cka
+
+nodes:
+  # Nodo del control plane: corre apiserver, scheduler, controller-manager y etcd
+  # como static pods (igual que un cluster kubeadm real → /etc/kubernetes/manifests).
+  - role: control-plane
+    # Imagen fijada a una versión concreta de k8s en vez de usar el default de kind.
+    # Por qué: tu kubectl client es v1.32.2 → matcheamos el server para evitar
+    # version skew, y queda reproducible (mañana levanta exactamente lo mismo).
+    image: kindest/node:v1.32.2
+
+  # Worker 1: acá schedulea la carga normal.
+  - role: worker
+    image: kindest/node:v1.32.2
+
+  # Worker 2: el segundo worker te habilita practicar scheduling real
+  # (un pod que solo entra en uno por taint/affinity, drenar uno y ver
+  # cómo migra la carga al otro, etc.).
+  - role: worker
+    image: kindest/node:v1.32.2

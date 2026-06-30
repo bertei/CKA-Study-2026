@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-multi
+spec:
+  volumes:
+  - name: data
+    emptyDir: {}
+
+  containers:
+  - name: producer
+    image: busybox
+    command: ["sh", "-c", "while true; do date >> /output/log.txt; sleep 1; done"]
+    volumeMounts:
+    - name: data
+      mountPath: /output
+
+  - name: consumer
+    image: busybox
+    command: ["sh", "-c", "tail -f /input/log.txt"]
+    volumeMounts:
+    - name: data
+      mountPath: /input
+    - name: extra-vol
+      mountPath: /extra

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: crasher
+  name: crasher
+spec:
+  containers:
+  - image: busybox
+    name: crasher
+    resources: {}
+    env:
+    - name: Crasher
+      valueFrom:
+       secretKeyRef:
+        name: no-existo
+        key: no-existo-key  
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
